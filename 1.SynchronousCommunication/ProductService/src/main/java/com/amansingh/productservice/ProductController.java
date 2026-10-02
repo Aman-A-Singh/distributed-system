@@ -10,8 +10,13 @@ public class ProductController {
         return "Product fetched with id: " + id;
     }
 
-    @PostMapping("/create")
-    public String createProduct() {
+    @PutMapping("/update/{id")
+    public String createProduct(
+            @PathVariable String id,
+            @RequestBody Product product,
+            @RequestParam("sendMail") boolean sendMail,
+            @RequestHeader("X-Coding-ID") String unique
+    ) {
         return "Product Created Successfully";
     }
 }
