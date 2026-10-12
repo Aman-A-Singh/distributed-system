@@ -1,6 +1,5 @@
 package com.amansingh.orderservice;
 
-import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -10,7 +9,7 @@ public class OrderService {
     @Autowired
     ProductClient productClient;
 
-    @RateLimiter(name="productRateLimiter", fallbackMethod = "rateLimitedFallback")
+    @CustomRateLimiter(limit = 5, windowInSeconds = 60)
     public void invokeProductAPI(String id){
         String response = productClient.getProductById(id);
         System.out.println("Response from Product api call is :" + response);
