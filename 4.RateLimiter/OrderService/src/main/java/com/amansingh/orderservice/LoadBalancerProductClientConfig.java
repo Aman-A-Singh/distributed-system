@@ -1,6 +1,7 @@
 package com.amansingh.orderservice;
 
 import org.springframework.cloud.client.ServiceInstance;
+import org.springframework.cloud.loadbalancer.core.RandomLoadBalancer;
 import org.springframework.cloud.loadbalancer.core.ReactorLoadBalancer;
 import org.springframework.cloud.loadbalancer.core.RoundRobinLoadBalancer;
 import org.springframework.cloud.loadbalancer.core.ServiceInstanceListSupplier;
@@ -14,7 +15,7 @@ public class LoadBalancerProductClientConfig {
     public ReactorLoadBalancer<ServiceInstance> productClientLoadBalancer(
             LoadBalancerClientFactory factory
     ) {
-        return new RoundRobinLoadBalancer(
+        return new RandomLoadBalancer(
                 factory.getLazyProvider("product-service", ServiceInstanceListSupplier.class),
                 "product-service"
         );
