@@ -7,6 +7,11 @@ import org.springframework.web.bind.annotation.*;
 public class ProductController {
     @GetMapping("/{id}")
     public String getProduct(@PathVariable String id) {
+        try {
+            Thread.sleep(10000L);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
         return "Product fetched with id: " + id;
     }
 
