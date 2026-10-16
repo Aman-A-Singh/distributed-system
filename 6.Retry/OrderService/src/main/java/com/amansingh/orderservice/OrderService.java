@@ -1,6 +1,7 @@
 package com.amansingh.orderservice;
 
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
+import io.github.resilience4j.retry.annotation.Retry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -12,14 +13,19 @@ public class OrderService {
     @Autowired
     ProductClient productClient;
 
-    @Bulkhead(name = "productService",type = Bulkhead.Type.THREADPOOL, fallbackMethod = "productFallback")
-    public CompletableFuture<String> invokeProductAPI(String id){
-        System.out.println("Thread name is "+Thread.currentThread().getName());
-       return CompletableFuture.completedFuture(productClient.getProductById(id));
+    @Retry(name = "productService", fallbackMethod = "productFallback")
+    public void invokeProductAPI(String id){
+        String response ="";
+        try {
+            response = productClient.getProductById(id);
+        } catch (Exception e){
+            System.err.println("Error getting product");
+            throw e;
+        }
+        System.out.println("Response from product api call:"+response);
     }
 
-    public  CompletableFuture<String>  productFallback(String id,Throwable throwable){
+    public  void productFallback(String id,Throwable throwable){
         System.out.println("Product service is busy");
-        return CompletableFuture.completedFuture("Fallback from Product api call is :" + throwable.getMessage());
     }
 }
